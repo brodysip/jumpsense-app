@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>JumpSense</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">JUMP<span>SENSE</span></div>
+  <div class="conn">
+    <span id="connPill" class="pill off">Not connected</span>
+    <button id="btnConnect" class="btn primary">Connect</button>
+    <button id="btnDemo" class="btn ghost">Demo</button>
+  </div>
+</header>
+
+<div id="banner" class="banner hidden"></div>
+
+<main>
+  <!-- LIVE -->
+  <section class="card live">
+    <div class="card-head"><h2>Live</h2><span id="stateBadge" class="badge ground">ON GROUND</span></div>
+    <div class="live-grid">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 200 120" class="gauge" aria-label="g-force gauge">
+          <path d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-track"/>
+          <path id="gaugeFill" d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-fill" pathLength="100" stroke-dasharray="0 100"/>
+          <line id="gaugePeak" x1="100" y1="22" x2="100" y2="38" class="gauge-peak"/>
+        </svg>
+        <div class="gauge-num"><span id="liveG">--</span><small>g</small></div>
+        <div class="gauge-sub">peak <span id="livePeak">--</span> g</div>
+      </div>
+      <div class="horizon-wrap">
+        <svg viewBox="-60 -60 120 120" class="horizon" aria-label="tilt">
+          <defs><clipPath id="hclip"><circle r="55"/></clipPath></defs>
+          <g clip-path="url(#hclip)">
+            <g id="hz">
+              <rect x="-200" y="-200" width="400" height="200" class="sky"/>
+              <rect x="-200" y="0" width="400" height="200" class="ground"/>
+              <line x1="-200" x2="200" y1="0" y2="0" class="hline"/>
+              <line x1="-12" x2="12" y1="-12" y2="-12" class="tick"/><line x1="-12" x2="12" y1="12" y2="12" class="tick"/>
+              <line x1="-18" x2="18" y1="-24" y2="-24" class="tick"/><line x1="-18" x2="18" y1="24" y2="24" class="tick"/>
+            </g>
+          </g>
+          <circle r="55" class="hring"/>
+          <path d="M-34 0 H-12 L0 7 L12 0 H34" class="bikeline"/>
+        </svg>
+        <div class="tilt-nums">
+          <div><label>Nose</label><span id="livePitch">--</span></div>
+          <div><label>Lean</label><span id="liveRoll">--</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="live-row">
+      <div><label>Airtime</label><span id="liveAir">0.00 s</span></div>
+      <div><label>Speed (GPS)</label><span id="liveSpeed">off</span></div>
+      <div><label>Rotation</label><span id="liveRot">--</span></div>
+    </div>
+  </section>
+
+  <!-- LAST JUMP -->
+  <section class="card last" id="lastCard">
+    <div class="card-head"><h2>Last jump</h2><span id="lastBadge" class="badge dim">none yet</span></div>
+    <div class="last-main">
+      <div class="big"><span id="lastAir">--</span><small>s air</small></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><label>Height</label><span id="lastHeight">--</span></div>
+      <div class="metric"><label>Distance</label><span id="lastDist">--</span></div>
+      <div class="metric"><label>Landing</label><span id="lastLand">--</span></div>
+      <div class="metric"><label>Takeoff</label><span id="lastTake">--</span></div>
+      <div class="metric"><label>Nose at takeoff</label><span id="lastPitchT">--</span></div>
+      <div class="metric"><label>Nose at landing</label><span id="lastPitchL">--</span></div>
+      <div class="metric"><label>Speed</label><span id="lastSpeed">--</span></div>
+      <div class="metric"><label>Max rotation</label><span id="lastRot">--</span></div>
+    </div>
+  </section>
+
+  <!-- SESSION -->
+  <section class="card">
+    <div class="card-head"><h2>This session</h2><button id="btnClear" class="btn ghost small">Clear</button></div>
+    <div class="metrics">
+      <div class="metric"><label>Jumps</label><span id="sJumps">0</span></div>
+      <div class="metric"><label>Best airtime</label><span id="sAir">--</span></div>
+      <div class="metric"><label>Highest</label><span id="sHeight">--</span></div>
+      <div class="metric"><label>Longest</label><span id="sDist">--</span></div>
+      <div class="metric"><label>Hardest landing</label><span id="sLand">--</span></div>
+      <div class="metric"><label>Total airtime</label><span id="sTotal">--</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Air</th><th>Height</th><th>Dist</th><th>Land</th><th>Nose</th></tr></thead>
+        <tbody id="jumpRows"><tr><td colspan="7" class="empty">Jumps show up here.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="card">
+    <div class="card-head"><h2>Settings</h2></div>
+    <div class="settings">
+      <label class="row">Units
+        <select id="selUnits"><option value="imperial">Feet / mph</option><option value="metric">Metres / km/h</option></select>
+      </label>
+      <label class="row">Phone GPS (for distance + speed)
+        <button id="btnGps" class="btn ghost small">Turn on</button>
+      </label>
+      <label class="row">Jump sensitivity
+        <select id="selSens"><option value="LOW">Low - big jumps only</option><option value="MED" selected>Medium</option><option value="HIGH">High - small hops too</option></select>
+      </label>
+      <label class="row">Calibrate (bike level and still)
+        <button id="btnCal" class="btn ghost small">Calibrate</button>
+      </label>
+    </div>
+    <div class="device-info" id="devInfo">No device connected.</div>
+    <pre id="log" class="log"></pre>
+  </section>
+
+  <p class="note">
+    Height is an estimate that assumes you land at the same height you took off from.
+    Distance is GPS speed at takeoff multiplied by airtime, so it's an estimate too, and it
+    needs Phone GPS turned on. Tilt is relative to the position the device was calibrated in.
+  </p>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
