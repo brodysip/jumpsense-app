@@ -118,7 +118,7 @@ function onJump(j) {
   if (app.jumps.length > 500) app.jumps.length = 500;
   saveJumps();
   renderJumps(true);
-  if (navigator.vibrate) navigator.vibrate(80);
+  if (navigator.vibrate && app.mode === 'ble') navigator.vibrate(80);
 }
 
 function onStatus(s) {
@@ -430,6 +430,10 @@ $('btnGps').addEventListener('click', toggleGps);
 $('selSens').addEventListener('change', (e) => send(`SENS ${e.target.value}`));
 $('btnCal').addEventListener('click', () => {
   if (confirm('Put the bike level on its wheels and keep it completely still, then press OK. Takes 2 seconds.')) send('CAL');
+});
+$('btnUpdate').addEventListener('click', () => {
+  if (app.mode !== 'ble') { banner('Connect to the device first.'); return; }
+  if (confirm('Put the device in update mode? Bluetooth disconnects for up to 10 minutes.')) send('UPDATE');
 });
 $('selUnits').value = app.units;
 $('selUnits').addEventListener('change', (e) => {
