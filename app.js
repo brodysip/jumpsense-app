@@ -1,5 +1,8 @@
 // JumpSense web app - talks to the JumpSense device over Web Bluetooth.
 // Protocol: Documentation/04-Bluetooth.md
+// Everything is wrapped in a function so our names (UUID, app, $...) can't clash with
+// code the browser injects - Bluefy defines its own global UUID.
+(() => {
 'use strict';
 
 const UUID = (id) => `4f8d${id}-2c1b-4e6a-9b5d-3a7c1e9f6b20`;
@@ -580,3 +583,4 @@ renderJumps(false);
 renderWheelies(false);
 setMode('off', 'Connect');
 if (!navigator.bluetooth) banner('Bluetooth isn\'t available in this browser. On iPhone, use the free "Bluefy" app. You can still try the Demo.');
+})();
