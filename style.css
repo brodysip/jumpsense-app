@@ -197,3 +197,10 @@ body.offline .card.live { opacity: .4; }
 .switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .switch input:checked + span { background: var(--green); }
 .switch input:checked + span::after { transform: translateX(20px); }
+
+/* in-app dialog */
+.dialog { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.dlg { background: var(--surface); border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; }
+.dlg p { margin: 0 0 18px; font-size: 15px; line-height: 1.45; }
+.dlg-actions { display: flex; gap: 10px; }
+.dlg-actions .btn { flex: 1; }

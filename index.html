@@ -7,7 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>JumpSense</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261209132721">
+<script>
+  // Show any error on screen: phone browsers have no console to look at.
+  window.addEventListener('error', function (e) {
+    var b = document.getElementById('banner');
+    if (b) { b.textContent = 'App error: ' + e.message + (e.lineno ? ' (line ' + e.lineno + ')' : ''); b.className = 'banner'; }
+  });
+</script>
 </head>
 <body>
 <header class="top">
@@ -206,6 +213,13 @@
   </button>
 </nav>
 
-<script src="app.js"></script>
+<div id="dialog" class="dialog hidden">
+  <div class="dlg">
+    <p id="dlgMsg"></p>
+    <div class="dlg-actions"><button id="dlgCancel" class="btn">Cancel</button><button id="dlgOk" class="btn primary">OK</button></div>
+  </div>
+</div>
+
+<script src="app.js?v=20261209132721"></script>
 </body>
 </html>

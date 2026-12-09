@@ -8,6 +8,24 @@ const CH = { jump: UUID('0002'), live: UUID('0003'), status: UUID('0004'), cmd: 
 const SENS_NAMES = ['LOW', 'MED', 'HIGH', 'CUSTOM'];
 const $ = (id) => document.getElementById(id);
 
+// localStorage can be blocked in some in-app browsers: never let that stop the app
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+// In-app OK/Cancel dialog (some browsers, e.g. Bluefy, don't show confirm() boxes)
+function ask(msg, okText) {
+  return new Promise((resolve) => {
+    $('dlgMsg').textContent = msg;
+    $('dlgOk').textContent = okText || 'OK';
+    $('dialog').classList.remove('hidden');
+    const done = (v) => { $('dialog').classList.add('hidden'); $('dlgOk').onclick = $('dlgCancel').onclick = null; resolve(v); };
+    $('dlgOk').onclick = () => done(true);
+    $('dlgCancel').onclick = () => done(false);
+  });
+}
+
 const app = {
   mode: 'off',              // off | ble | demo
   device: null, cmdChar: null, userDisconnect: false,
@@ -17,9 +35,9 @@ const app = {
   gps: { watch: null, fixes: [] },
   jumps: loadList('js.jumps'),
   wheelies: loadList('js.wheelies'),
-  wheelieOn: localStorage.getItem('js.wheelie') !== 'off',
+  wheelieOn: store.get('js.wheelie') !== 'off',
   wh: null,                 // wheelie in progress
-  units: localStorage.getItem('js.units') || 'imperial',
+  units: store.get('js.units') || 'imperial',
   wakeLock: null,
 };
 
@@ -334,10 +352,10 @@ function banner(msg) {
 }
 
 // ------------------------------------------------------------------ storage
-function loadList(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } }
+function loadList(key) { try { return JSON.parse(store.get(key) || '[]'); } catch { return []; } }
 // demo data is never stored
-function saveJumps() { localStorage.setItem('js.jumps', JSON.stringify(app.jumps.filter((j) => !j.demo))); }
-function saveWheelies() { localStorage.setItem('js.wheelies', JSON.stringify(app.wheelies.filter((w) => !w.demo))); }
+function saveJumps() { store.set('js.jumps', JSON.stringify(app.jumps.filter((j) => !j.demo))); }
+function saveWheelies() { store.set('js.wheelies', JSON.stringify(app.wheelies.filter((w) => !w.demo))); }
 
 // ------------------------------------------------------------------ Bluetooth
 async function connect() {
@@ -517,7 +535,7 @@ function demoTick() {
 // ------------------------------------------------------------------ wiring up the page
 document.querySelectorAll('.js-connect').forEach((b) => b.addEventListener('click', () => {
   if (app.mode === 'demo') { stopDemo(); return; }                    // header chip doubles as "stop demo"
-  if (app.mode === 'ble') { if (confirm('Disconnect from the device?')) { app.userDisconnect = true; app.device.gatt.disconnect(); } }
+  if (app.mode === 'ble') { ask('Disconnect from the device?', 'Disconnect').then((ok) => { if (ok) { app.userDisconnect = true; app.device.gatt.disconnect(); } }); }
   else if (!/…/.test($('connPill').textContent)) connect();
 }));
 document.querySelectorAll('.js-demo').forEach((b) => b.addEventListener('click', () => (app.mode === 'demo' ? stopDemo() : startDemo())));
@@ -533,28 +551,28 @@ document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('clic
 $('chkWheelie').checked = app.wheelieOn;
 $('chkWheelie').addEventListener('change', (e) => {
   app.wheelieOn = e.target.checked; app.wh = null;
-  localStorage.setItem('js.wheelie', app.wheelieOn ? 'on' : 'off');
+  store.set('js.wheelie', app.wheelieOn ? 'on' : 'off');
   renderWheelies(false);
 });
 $('btnClearW').addEventListener('click', () => {
-  if (confirm('Clear all wheelies from this session?')) { app.wheelies = []; saveWheelies(); renderWheelies(false); }
+  ask('Clear all wheelies from this session?', 'Clear').then((ok) => { if (ok) { app.wheelies = []; saveWheelies(); renderWheelies(false); } });
 });
 $('btnGps').addEventListener('click', toggleGps);
 $('selSens').addEventListener('change', (e) => send(`SENS ${e.target.value}`));
 $('btnCal').addEventListener('click', () => {
-  if (confirm('Put the bike level on its wheels and keep it completely still, then press OK. Takes 2 seconds.')) send('CAL');
+  ask('Put the bike level on its wheels and keep it completely still, then tap Calibrate. Takes 2 seconds.', 'Calibrate').then((ok) => { if (ok) send('CAL'); });
 });
 $('btnUpdate').addEventListener('click', () => {
   if (app.mode !== 'ble') { banner('Connect to the device first.'); return; }
-  if (confirm('Put the device in update mode? Bluetooth disconnects for up to 10 minutes.')) send('UPDATE');
+  ask('Put the device in update mode? Bluetooth disconnects for up to 10 minutes.', 'Start').then((ok) => { if (ok) send('UPDATE'); });
 });
 $('selUnits').value = app.units;
 $('selUnits').addEventListener('change', (e) => {
-  app.units = e.target.value; localStorage.setItem('js.units', app.units);
+  app.units = e.target.value; store.set('js.units', app.units);
   renderJumps(false); renderWheelies(false); renderGpsSpeed();
 });
 $('btnClear').addEventListener('click', () => {
-  if (confirm('Clear all jumps from this session?')) { app.jumps = []; saveJumps(); renderJumps(false); }
+  ask('Clear all jumps from this session?', 'Clear').then((ok) => { if (ok) { app.jumps = []; saveJumps(); renderJumps(false); } });
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && app.mode !== 'off') { app.wakeLock = null; keepAwake(); } });
 
