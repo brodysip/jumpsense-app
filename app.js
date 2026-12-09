@@ -156,6 +156,7 @@ function renderLive(o) {
   const badge = $('stateBadge');
   badge.textContent = airborne ? 'IN THE AIR' : 'ON GROUND';
   badge.className = 'badge ' + (airborne ? 'air' : 'ground');
+  document.querySelector('.card.live').classList.toggle('airborne', airborne);
   $('liveAir').textContent = `${(airborne ? o.air : 0).toFixed(2)} s`;
   $('liveRot').textContent = `${o.rot}°/s`;
 
@@ -210,23 +211,33 @@ function renderJumps(isNew) {
   $('sLand').textContent = hard ? fmtLand(hard) : '--';
   $('sTotal').textContent = js.length ? `${js.reduce((s, j) => s + j.airtime, 0).toFixed(1)} s` : '--';
 
-  const rows = js.slice(0, 50).map((j) => {
-    const t = new Date(j.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-    return `<tr><td>${j.n}</td><td>${t}</td><td>${j.airtime.toFixed(2)} s</td><td>${fmtLen(j.height)}</td>` +
-      `<td>${j.distance != null ? fmtLen(j.distance, 0) : '--'}</td>` +
-      `<td class="${landingClass(j.landingG, j.clipped)}">${fmtLand(j)}</td><td>${fmtAngle(j.pitchLanding, 'pitch')}</td></tr>`;
+  const m = (label, val, cls) => `<div class="metric"><label>${label}</label><span class="${cls || ''}">${val}</span></div>`;
+  const rows = js.slice(0, 100).map((j) => {
+    const t = new Date(j.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const meta = [fmtLen(j.height) + ' high', j.distance != null ? fmtLen(j.distance, 0) + ' long' : null, t].filter(Boolean).join(' · ');
+    return `<div class="jump${j === best && js.length > 1 ? ' best' : ''}">` +
+      `<div class="jump-n">${j === best && js.length > 1 ? '★' : j.n}</div>` +
+      `<div><div class="jump-air">${j.airtime.toFixed(2)}<small>s</small></div><div class="jump-meta">${meta}</div></div>` +
+      `<div class="jump-land ${landingClass(j.landingG, j.clipped)}">${fmtLand(j)}<small>landing</small></div>` +
+      `<div class="jump-detail">${m('Takeoff', j.takeoffG.toFixed(1) + ' g')}${m('Nose takeoff', fmtAngle(j.pitchTakeoff, 'pitch'))}` +
+      `${m('Nose landing', fmtAngle(j.pitchLanding, 'pitch'))}${m('Speed', j.speed != null ? fmtSpeed(j.speed) : '--')}</div></div>`;
   });
-  $('jumpRows').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="7" class="empty">Jumps show up here.</td></tr>';
+  $('jumpRows').innerHTML = rows.length ? rows.join('')
+    : '<div class="empty">No jumps yet.<br>Connect the device and go ride. Every jump shows up here.</div>';
+  const tc = $('tabCount');
+  tc.textContent = js.length; tc.classList.toggle('hidden', js.length === 0);
 }
 
 function setMode(mode, label) {
   app.mode = mode;
-  const pill = $('connPill');
-  pill.textContent = label;
-  pill.className = 'pill ' + (mode === 'ble' ? 'on' : mode === 'demo' ? 'demo' : 'off');
-  $('btnConnect').textContent = mode === 'ble' ? 'Disconnect' : 'Connect';
-  $('btnDemo').textContent = mode === 'demo' ? 'Stop demo' : 'Demo';
-  $('btnConnect').disabled = mode === 'demo';
+  const busy = /…/.test(label);
+  $('connPill').textContent = label;
+  $('connChip').className = 'chip js-connect ' + (mode === 'ble' ? 'on' : mode === 'demo' ? 'demo' : busy ? 'busy' : 'off');
+  document.querySelectorAll('button.js-connect:not(.chip)').forEach((b) => {
+    b.textContent = mode === 'ble' ? 'Disconnect' : 'Connect'; b.disabled = mode === 'demo' || busy;
+  });
+  document.querySelectorAll('.js-demo').forEach((b) => { b.textContent = mode === 'demo' ? 'Stop demo' : 'Try demo'; b.disabled = mode === 'ble'; });
+  $('connectCard').classList.toggle('hidden', mode !== 'off' || busy);
 }
 
 function banner(msg) {
@@ -254,7 +265,7 @@ async function connect() {
   } catch (e) {
     if (e && e.name === 'NotFoundError') return;          // user closed the picker
     banner('Could not connect: ' + (e && e.message ? e.message : e));
-    setMode('off', 'Not connected');
+    setMode('off', 'Connect');
   }
 }
 
@@ -282,12 +293,12 @@ async function openGatt() {
 
 function onDisconnected() {
   app.cmdChar = null;
-  if (app.userDisconnect || app.mode === 'demo') { setMode('off', 'Not connected'); return; }
+  if (app.userDisconnect || app.mode === 'demo') { setMode('off', 'Connect'); return; }
   setMode('off', 'Reconnecting…');
   let tries = 0;
   const retry = async () => {
     if (app.userDisconnect) return;
-    try { await openGatt(); } catch { if (++tries < 10) setTimeout(retry, 2000); else setMode('off', 'Not connected'); }
+    try { await openGatt(); } catch { if (++tries < 10) setTimeout(retry, 2000); else setMode('off', 'Connect'); }
   };
   setTimeout(retry, 1000);
 }
@@ -352,7 +363,7 @@ function startDemo() {
 
 function stopDemo() {
   clearInterval(demo.timer); demo.timer = null;
-  setMode('off', 'Not connected'); banner('');
+  setMode('off', 'Connect'); banner('');
   $('devInfo').textContent = 'No device connected.';
   app.jumps = app.jumps.filter((j) => !j.demo);
   renderJumps(false);
@@ -400,11 +411,21 @@ function demoTick() {
 }
 
 // ------------------------------------------------------------------ wiring up the page
-$('btnConnect').addEventListener('click', () => {
-  if (app.mode === 'ble') { app.userDisconnect = true; app.device.gatt.disconnect(); }
-  else connect();
-});
-$('btnDemo').addEventListener('click', () => (app.mode === 'demo' ? stopDemo() : startDemo()));
+document.querySelectorAll('.js-connect').forEach((b) => b.addEventListener('click', () => {
+  if (app.mode === 'demo') { stopDemo(); return; }                    // header chip doubles as "stop demo"
+  if (app.mode === 'ble') { if (confirm('Disconnect from the device?')) { app.userDisconnect = true; app.device.gatt.disconnect(); } }
+  else if (!/…/.test($('connPill').textContent)) connect();
+}));
+document.querySelectorAll('.js-demo').forEach((b) => b.addEventListener('click', () => (app.mode === 'demo' ? stopDemo() : startDemo())));
+
+function showTab(name) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.goto)));
+$('jumpRows').addEventListener('click', (e) => { const r = e.target.closest('.jump'); if (r) r.classList.toggle('open'); });
 $('btnGps').addEventListener('click', toggleGps);
 $('selSens').addEventListener('change', (e) => send(`SENS ${e.target.value}`));
 $('btnCal').addEventListener('click', () => {
@@ -421,4 +442,5 @@ $('btnClear').addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && app.mode !== 'off') { app.wakeLock = null; keepAwake(); } });
 
 renderJumps(false);
+setMode('off', 'Connect');
 if (!navigator.bluetooth) banner('Bluetooth isn\'t available in this browser. On iPhone, use the free "Bluefy" app. You can still try the Demo.');
