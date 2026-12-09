@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05080c">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>JumpSense</title>
@@ -22,9 +22,6 @@
   <section class="view active" id="view-live">
 
     <div class="card welcome" id="connectCard">
-      <div class="welcome-icon">
-        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M15 30 L22 18 L27 26 L31 21 L36 30"/></svg>
-      </div>
       <h3>Connect your JumpSense</h3>
       <p>Power on the device, then tap Connect. Keep this screen open while you ride.</p>
       <div class="welcome-actions">
@@ -36,7 +33,7 @@
     <div class="card live">
       <div class="live-top">
         <span id="stateBadge" class="badge ground">On ground</span>
-        <span class="live-air">Airtime <b id="liveAir">0.00 s</b></span>
+        <span class="live-air"><span id="timerLabel">Airtime</span> <b id="liveAir">0.00 s</b></span>
       </div>
       <div class="live-grid">
         <div class="gauge-wrap">
@@ -63,37 +60,35 @@
             <circle r="55" class="hring"/>
             <path d="M-34 0 H-12 L0 7 L12 0 H34" class="bikeline"/>
           </svg>
-          <div class="tilt-nums">
-            <div><label>Nose</label><span id="livePitch">--</span></div>
-            <div><label>Lean</label><span id="liveRoll">--</span></div>
-          </div>
         </div>
       </div>
-      <div class="live-row">
-        <div><label>Speed</label><span id="liveSpeed">off</span></div>
-        <div><label>Rotation</label><span id="liveRot">--</span></div>
+      <div class="tiles three">
+        <div class="tile"><label>Nose</label><span id="livePitch">--</span></div>
+        <div class="tile"><label>Lean</label><span id="liveRoll">--</span></div>
+        <div class="tile"><label>Speed</label><span id="liveSpeed">off</span></div>
       </div>
     </div>
 
-    <div class="card last" id="lastCard">
-      <div class="card-head"><h2>Last jump</h2><span id="lastBadge" class="badge dim">none yet</span></div>
-      <div class="hero-num"><span id="lastAir">--</span><small>s airtime</small></div>
-      <div class="metrics four">
-        <div class="metric"><label>Height</label><span id="lastHeight">--</span></div>
-        <div class="metric"><label>Distance</label><span id="lastDist">--</span></div>
-        <div class="metric"><label>Landing</label><span id="lastLand">--</span></div>
-        <div class="metric"><label>Nose landing</label><span id="lastPitchL">--</span></div>
+    <div class="card last hidden" id="lastCard">
+      <div class="card-head"><h2>Last jump</h2><span id="lastBadge" class="badge dim"></span></div>
+      <div class="hero-num"><span id="lastAir">--</span><small>s in the air</small></div>
+      <div class="tiles three">
+        <div class="tile"><label>Height</label><span id="lastHeight">--</span></div>
+        <div class="tile"><label>Distance</label><span id="lastDist">--</span></div>
+        <div class="tile"><label>Landing</label><span id="lastLand">--</span></div>
       </div>
-      <details class="more">
-        <summary>More details</summary>
-        <div class="metrics four">
-          <div class="metric"><label>Takeoff</label><span id="lastTake">--</span></div>
-          <div class="metric"><label>Nose takeoff</label><span id="lastPitchT">--</span></div>
-          <div class="metric"><label>Speed</label><span id="lastSpeed">--</span></div>
-          <div class="metric"><label>Max rotation</label><span id="lastRot">--</span></div>
-        </div>
-      </details>
       <button class="link" data-goto="jumps">All jumps</button>
+    </div>
+
+    <div class="card last hidden" id="lastWCard">
+      <div class="card-head"><h2>Last wheelie</h2><span id="lastWBadge" class="badge dim"></span></div>
+      <div class="hero-num"><span id="lastWDur">--</span><small>s on the back wheel</small></div>
+      <div class="tiles three">
+        <div class="tile"><label>Highest angle</label><span id="lastWMax">--</span></div>
+        <div class="tile"><label>Distance</label><span id="lastWDist">--</span></div>
+        <div class="tile"><label>Steadiness</label><span id="lastWSteady">--</span></div>
+      </div>
+      <button class="link" data-goto="wheelies">All wheelies</button>
     </div>
   </section>
 
@@ -101,18 +96,33 @@
   <section class="view" id="view-jumps">
     <div class="card">
       <div class="card-head"><h2>This session</h2></div>
-      <div class="metrics three">
-        <div class="metric"><label>Jumps</label><span id="sJumps">0</span></div>
-        <div class="metric"><label>Best airtime</label><span id="sAir">--</span></div>
-        <div class="metric"><label>Total air</label><span id="sTotal">--</span></div>
-        <div class="metric"><label>Highest</label><span id="sHeight">--</span></div>
-        <div class="metric"><label>Longest</label><span id="sDist">--</span></div>
-        <div class="metric"><label>Hardest hit</label><span id="sLand">--</span></div>
+      <div class="tiles two">
+        <div class="tile"><label>Jumps</label><span id="sJumps">0</span></div>
+        <div class="tile"><label>Best airtime</label><span id="sAir">--</span></div>
+        <div class="tile"><label>Highest</label><span id="sHeight">--</span></div>
+        <div class="tile"><label>Hardest landing</label><span id="sLand">--</span></div>
       </div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>All jumps</h2><button id="btnClear" class="btn ghost small">Clear</button></div>
-      <div id="jumpRows" class="jump-list"></div>
+      <div class="card-head"><h2>All jumps</h2><button id="btnClear" class="btn small">Clear</button></div>
+      <div id="jumpRows" class="list"></div>
+    </div>
+  </section>
+
+  <!-- ============================== WHEELIES ============================== -->
+  <section class="view" id="view-wheelies">
+    <div class="card">
+      <div class="card-head"><h2>This session</h2></div>
+      <div class="tiles two">
+        <div class="tile"><label>Wheelies</label><span id="wCount">0</span></div>
+        <div class="tile"><label>Longest</label><span id="wLong">--</span></div>
+        <div class="tile"><label>Highest angle</label><span id="wHigh">--</span></div>
+        <div class="tile"><label>Total time</label><span id="wTotal">--</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>All wheelies</h2><button id="btnClearW" class="btn small">Clear</button></div>
+      <div id="wheelieRows" class="list"></div>
     </div>
   </section>
 
@@ -131,12 +141,16 @@
       <div class="card-head"><h2>Riding</h2></div>
       <div class="settings">
         <div class="row">
-          <div><b>Units</b><small>How heights, distances and speeds are shown</small></div>
+          <div><b>Units</b><small>Feet and mph, or metres and km/h</small></div>
           <select id="selUnits"><option value="imperial">ft · mph</option><option value="metric">m · km/h</option></select>
         </div>
         <div class="row">
           <div><b>Phone GPS</b><small>Needed for distance and speed</small></div>
-          <button id="btnGps" class="btn ghost small">Turn on</button>
+          <button id="btnGps" class="btn small">Turn on</button>
+        </div>
+        <div class="row">
+          <div><b>Wheelie tracking</b><small>Counts wheelies held for 1 second or more</small></div>
+          <label class="switch"><input type="checkbox" id="chkWheelie" checked><span></span></label>
         </div>
         <div class="row">
           <div><b>Jump sensitivity</b><small>Low: big jumps only · High: small hops too</small></div>
@@ -144,7 +158,7 @@
         </div>
         <div class="row">
           <div><b>Calibrate</b><small>Bike level on its wheels and completely still</small></div>
-          <button id="btnCal" class="btn ghost small">Calibrate</button>
+          <button id="btnCal" class="btn small">Calibrate</button>
         </div>
       </div>
     </div>
@@ -153,8 +167,8 @@
       <div class="card-head"><h2>Firmware</h2></div>
       <div class="settings">
         <div class="row">
-          <div><b>Update mode</b><small>Turns on the device's Wi-Fi for 10 min so new firmware can be sent from the PC. Bluetooth disconnects until it's done.</small></div>
-          <button id="btnUpdate" class="btn ghost small">Start</button>
+          <div><b>Update mode</b><small>Turns on the device's Wi-Fi for 10 min so new firmware can be sent from the PC</small></div>
+          <button id="btnUpdate" class="btn small">Start</button>
         </div>
       </div>
     </div>
@@ -162,10 +176,10 @@
     <div class="card">
       <div class="card-head"><h2>About the numbers</h2></div>
       <ul class="about">
-        <li><b>Airtime</b> and <b>landing g</b> are measured by the device, 400 times a second.</li>
-        <li><b>Height</b> is an estimate that assumes you land at the same height you took off from.</li>
-        <li><b>Distance</b> is GPS speed at takeoff × airtime, so it's an estimate and needs Phone GPS on.</li>
-        <li><b>Tilt</b> is relative to the position the device was calibrated in.</li>
+        <li><b>Airtime</b> and <b>landing</b> are measured by the device, 400 times a second.</li>
+        <li><b>Height</b> is an estimate. It assumes you land at the same height you took off.</li>
+        <li><b>Distance</b> uses phone GPS speed, so it's an estimate and needs Phone GPS on.</li>
+        <li><b>Wheelie angle</b> is the nose angle compared with when you calibrated. Calibrate with the bike level. Hard acceleration can add a few degrees.</li>
         <li><b>16+ g</b> means the landing was harder than the sensor can measure.</li>
       </ul>
     </div>
@@ -183,6 +197,9 @@
   </button>
   <button class="tab" data-tab="jumps">
     <svg viewBox="0 0 24 24"><path d="M3 18c3-9 6-12 9-12s6 3 9 12"/><path d="M3 21h18"/></svg><span>Jumps</span><i id="tabCount" class="count hidden">0</i>
+  </button>
+  <button class="tab" data-tab="wheelies">
+    <svg viewBox="0 0 24 24"><path d="M3 19h18"/><path d="M3 19L17 7"/><path d="M10 19a7 7 0 0 0-2.1-5"/></svg><span>Wheelies</span><i id="tabCountW" class="count hidden">0</i>
   </button>
   <button class="tab" data-tab="settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span>

@@ -165,3 +165,35 @@ select { font: inherit; font-size: 14px; background: var(--raised); color: var(-
   background: var(--red); color: #fff; font-size: 11px; font-style: normal; font-weight: 600; display: grid; place-items: center; }
 body.offline .card.live { opacity: .4; }
 .gauge-fill { transition: stroke-dasharray .1s linear, stroke .3s, opacity .2s; }
+
+/* ---------- v0.4: boxy tiles ---------- */
+.tiles { display: grid; gap: 8px; }
+.tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile { background: var(--raised); border-radius: 12px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tile label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile span { font-size: 19px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.live .tiles { margin-top: 16px; }
+.live .tile { padding: 10px 12px; }
+.live .tile span { font-size: 17px; }
+.live-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.horizon { max-width: 120px; }
+
+/* wheelie in progress */
+.badge.wheelie { color: var(--orange); }
+.live.wheelie .live-air b { color: var(--orange); }
+
+/* lists (jumps + wheelies) */
+.list { display: flex; flex-direction: column; margin: 0 -18px -18px; }
+.jump-detail.tiles { display: none; grid-column: 2 / -1; border: 0; margin-top: 4px; }
+.jump.open .jump-detail.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 0; }
+.jump.open .jump-detail .tile { padding-left: 14px; border: 0; }
+.jump-land.word { font-weight: 600; }
+
+/* on/off switch */
+.switch { position: relative; width: 51px; height: 31px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--raised); transition: background .2s; cursor: pointer; }
+.switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked + span { background: var(--green); }
+.switch input:checked + span::after { transform: translateX(20px); }
