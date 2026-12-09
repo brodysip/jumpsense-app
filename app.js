@@ -141,7 +141,8 @@ function renderLive(o) {
   const frac = Math.max(0, Math.min(1, g / MAX));
   const fill = $('gaugeFill');
   fill.setAttribute('stroke-dasharray', `${(frac * 100).toFixed(1)} 100`);
-  fill.style.stroke = g < 1.5 ? 'var(--green)' : g < 3 ? 'var(--yellow)' : g < 4 ? 'var(--orange)' : 'var(--red)';
+  fill.style.opacity = frac > 0.01 ? 1 : 0;
+  fill.style.stroke = g < 3 ? 'var(--accent)' : g < 4 ? 'var(--orange)' : 'var(--red)';
   const pf = Math.max(0, Math.min(1, app.peakHold / MAX));
   const ang = Math.PI * (1 - pf);                         // 180deg (left) .. 0deg (right)
   const cx = 100 + 80 * Math.cos(ang), cy = 110 - 80 * Math.sin(ang);
@@ -154,7 +155,7 @@ function renderLive(o) {
 
   const airborne = o.state === 2;
   const badge = $('stateBadge');
-  badge.textContent = airborne ? 'IN THE AIR' : 'ON GROUND';
+  badge.textContent = airborne ? 'In the air' : 'On ground';
   badge.className = 'badge ' + (airborne ? 'air' : 'ground');
   document.querySelector('.card.live').classList.toggle('airborne', airborne);
   $('liveAir').textContent = `${(airborne ? o.air : 0).toFixed(2)} s`;
@@ -179,6 +180,7 @@ function renderJumps(isNew) {
   const js = app.jumps;
   const last = js[0];
   const best = js.reduce((m, j) => (!m || j.airtime > m.airtime ? j : m), null);
+  $('lastCard').classList.toggle('hidden', !last);
   if (last) {
     $('lastAir').textContent = last.airtime.toFixed(2);
     $('lastHeight').textContent = fmtLen(last.height);
@@ -193,7 +195,7 @@ function renderJumps(isNew) {
     $('lastRot').textContent = `${last.maxRot}°/s`;
     const lb = $('lastBadge');
     const isBest = best === last && js.length > 1;
-    lb.textContent = isBest ? 'NEW BEST' : `JUMP ${last.n}`;
+    lb.textContent = isBest ? 'New best' : `Jump ${last.n}`;
     lb.className = 'badge ' + (isBest ? 'best' : 'dim');
     if (isNew) { const c = $('lastCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
   } else {
@@ -238,6 +240,7 @@ function setMode(mode, label) {
   });
   document.querySelectorAll('.js-demo').forEach((b) => { b.textContent = mode === 'demo' ? 'Stop demo' : 'Try demo'; b.disabled = mode === 'ble'; });
   $('connectCard').classList.toggle('hidden', mode !== 'off' || busy);
+  document.body.classList.toggle('offline', mode === 'off');
 }
 
 function banner(msg) {

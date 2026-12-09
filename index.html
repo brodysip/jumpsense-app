@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">JUMP<span>SENSE</span></div>
+  <div class="brand">JumpSense</div>
   <button class="chip off js-connect" id="connChip"><span class="dot"></span><span id="connPill">Connect</span></button>
 </header>
 
@@ -35,14 +35,14 @@
 
     <div class="card live">
       <div class="live-top">
-        <span id="stateBadge" class="badge ground">ON GROUND</span>
+        <span id="stateBadge" class="badge ground">On ground</span>
         <span class="live-air">Airtime <b id="liveAir">0.00 s</b></span>
       </div>
       <div class="live-grid">
         <div class="gauge-wrap">
           <svg viewBox="0 0 200 120" class="gauge" aria-label="g-force gauge">
             <path d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-track"/>
-            <path id="gaugeFill" d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-fill" pathLength="100" stroke-dasharray="0 100"/>
+            <path id="gaugeFill" d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-fill" pathLength="100" stroke-dasharray="0 100" style="opacity:0"/>
             <line id="gaugePeak" x1="100" y1="22" x2="100" y2="38" class="gauge-peak"/>
           </svg>
           <div class="gauge-num"><span id="liveG">--</span><small>g</small></div>
@@ -77,7 +77,7 @@
 
     <div class="card last" id="lastCard">
       <div class="card-head"><h2>Last jump</h2><span id="lastBadge" class="badge dim">none yet</span></div>
-      <div class="hero-num"><span id="lastAir">--</span><small>sec air</small></div>
+      <div class="hero-num"><span id="lastAir">--</span><small>s airtime</small></div>
       <div class="metrics four">
         <div class="metric"><label>Height</label><span id="lastHeight">--</span></div>
         <div class="metric"><label>Distance</label><span id="lastDist">--</span></div>
@@ -93,7 +93,7 @@
           <div class="metric"><label>Max rotation</label><span id="lastRot">--</span></div>
         </div>
       </details>
-      <button class="link" data-goto="jumps">See all jumps ›</button>
+      <button class="link" data-goto="jumps">All jumps</button>
     </div>
   </section>
 
