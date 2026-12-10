@@ -97,7 +97,14 @@ function parseStatus(dv) {
 }
 
 // ------------------------------------------------------------------ data handlers (shared by BLE + demo)
+function resetTimeline() {           // device restarted or reconnected: its clock may have started over
+  app.offset = null; app.liveBuf = []; app.lastUp = null; app.wh = null;
+}
+
 function onLive(o) {
+  if (o.up === app.lastUp) return;                         // same packet twice (duplicate listener)
+  if (app.lastUp != null && o.up < app.lastUp) resetTimeline();   // device clock went backwards = it restarted
+  app.lastUp = o.up;
   const now = Date.now();
   const off = now - o.up;                                  // radio delay only ever adds, so keep the minimum
   if (app.offset == null || off < app.offset) app.offset = off;
@@ -196,6 +203,7 @@ function onJump(j) {
     speed, distance: speed != null ? speed * j.airtime : null,
   };
   app.jumps.unshift(rec);
+  app.jumps.sort((a, b) => b.time - a.time);              // history can arrive out of order
   if (app.jumps.length > 500) app.jumps.length = 500;
   saveJumps();
   renderJumps(true);
@@ -434,6 +442,7 @@ async function connect() {
 
 async function openGatt() {
   setMode('off', 'Connecting…');
+  resetTimeline();
   const server = await app.device.gatt.connect();
   const svc = await server.getPrimaryService(SVC);
   const sub = async (uuid, fn) => {
@@ -456,6 +465,7 @@ async function openGatt() {
 
 function onDisconnected() {
   app.cmdChar = null;
+  app.wh = null; app.inAir = false; app.lipSpeed = null; renderGpsSpeed();
   if (app.userDisconnect || app.mode === 'demo') { setMode('off', 'Connect'); return; }
   setMode('off', 'Reconnecting…');
   let tries = 0;
@@ -530,8 +540,10 @@ function stopDemo() {
   $('devInfo').textContent = 'No device connected.';
   app.jumps = app.jumps.filter((j) => !j.demo);
   app.wheelies = app.wheelies.filter((w) => !w.demo);
-  app.wh = null;
-  renderJumps(false); renderWheelies(false);
+  app.wh = null; app.inAir = false; app.lipSpeed = null;
+  if (app.gps.watch == null) app.gps.fixes = [];           // drop fake GPS speeds
+  else app.gps.fixes = app.gps.fixes.filter((f) => f.lat != null);
+  renderJumps(false); renderWheelies(false); renderGpsSpeed();
 }
 
 function demoTick() {
@@ -620,7 +632,12 @@ $('btnCal').addEventListener('click', () => {
 });
 $('btnUpdate').addEventListener('click', () => {
   if (app.mode !== 'ble') { banner('Connect to the device first.'); return; }
-  ask('Put the device in update mode? Bluetooth disconnects for up to 10 minutes.', 'Start').then((ok) => { if (ok) send('UPDATE'); });
+  ask('Put the device in update mode? Bluetooth disconnects for up to 10 minutes.', 'Start').then((ok) => {
+    if (!ok) return;
+    app.userDisconnect = true;                             // don't try to reconnect while it's in update mode
+    send('UPDATE');
+    banner('Update mode: Bluetooth is off for up to 10 minutes. Tap Connect when it\'s done.');
+  });
 });
 $('selUnits').value = app.units;
 $('selUnits').addEventListener('change', (e) => {
