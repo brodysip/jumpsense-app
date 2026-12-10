@@ -76,20 +76,6 @@ label { color: var(--dim); font-size: 12px; }
 .live-air { color: var(--dim); font-size: 12px; }
 .live-air b { color: var(--text); font-size: 15px; font-weight: 600; margin-left: 4px; }
 .live.airborne .live-air b { color: var(--accent); }
-.live-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 10px; }
-.gauge-wrap, .horizon-wrap { text-align: center; }
-.gauge { width: 100%; max-width: 220px; display: block; margin: 0 auto; }
-.gauge-track { fill: none; stroke: var(--raised); stroke-width: 9; stroke-linecap: round; }
-.gauge-fill { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; transition: stroke-dasharray .1s linear, stroke .3s; }
-.gauge-peak { stroke: var(--text); stroke-width: 2; opacity: .6; }
-.gauge-num { margin-top: -46px; font-size: clamp(30px, 10vw, 42px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
-.gauge-num small { font-size: 15px; color: var(--dim); margin-left: 3px; font-weight: 500; }
-.horizon { width: 100%; max-width: 128px; display: block; margin: 0 auto; }
-.sky { fill: #24364a; } .ground { fill: #3a2f26; }
-.hline { stroke: rgba(255,255,255,.85); stroke-width: 1; } .tick { stroke: rgba(255,255,255,.35); stroke-width: .75; }
-.hring { fill: none; stroke: var(--raised); stroke-width: 3; }
-.bikeline { fill: none; stroke: var(--orange); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-#hz { transition: transform .1s linear; }
 .tilt-nums { display: flex; justify-content: center; gap: 22px; margin-top: 10px; }
 .tilt-nums div, .live-row div, .metric { display: flex; flex-direction: column; gap: 1px; }
 .tilt-nums span { font-size: 15px; font-weight: 600; }
@@ -164,7 +150,6 @@ select { font: inherit; font-size: 14px; background: var(--raised); color: var(-
 .count { position: absolute; top: 5px; left: calc(50% + 7px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px;
   background: var(--red); color: #fff; font-size: 11px; font-style: normal; font-weight: 600; display: grid; place-items: center; }
 body.offline .card.live { opacity: .4; }
-.gauge-fill { transition: stroke-dasharray .1s linear, stroke .3s, opacity .2s; }
 
 /* ---------- v0.4: boxy tiles ---------- */
 .tiles { display: grid; gap: 8px; }
@@ -176,8 +161,6 @@ body.offline .card.live { opacity: .4; }
 .live .tiles { margin-top: 16px; }
 .live .tile { padding: 10px 12px; }
 .live .tile span { font-size: 17px; }
-.live-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-.horizon { max-width: 120px; }
 
 /* wheelie in progress */
 .badge.wheelie { color: var(--orange); }
@@ -204,3 +187,34 @@ body.offline .card.live { opacity: .4; }
 .dlg p { margin: 0 0 18px; font-size: 15px; line-height: 1.45; }
 .dlg-actions { display: flex; gap: 10px; }
 .dlg-actions .btn { flex: 1; }
+
+/* ---------- v0.5: live sensor card ---------- */
+.gmeter { position: relative; max-width: 320px; margin: 14px auto 0; }
+.gauge { width: 100%; display: block; overflow: visible; }
+.gauge-track { fill: none; stroke: var(--raised); stroke-width: 14; stroke-linecap: round; }
+.gauge-fill { fill: none; stroke: var(--accent); stroke-width: 14; stroke-linecap: round;
+  transition: stroke-dasharray .1s linear, stroke .3s, opacity .2s; }
+.gauge-peak { fill: var(--text); transition: d .1s linear; }
+.zone { fill: none; stroke-width: 3; stroke-linecap: round; opacity: .4; }
+.z-ok { stroke: var(--accent); } .z-mid { stroke: var(--orange); } .z-hi { stroke: var(--red); }
+.tk { stroke: var(--faint); stroke-width: 1; } .tk.major { stroke: var(--dim); stroke-width: 1.5; }
+.tk-num { fill: var(--faint); font-size: 10px; font-weight: 600; text-anchor: middle; font-family: inherit; }
+.gauge-center { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+.gauge-num { font-size: clamp(44px, 14vw, 56px); font-weight: 650; letter-spacing: -.035em; line-height: 1; }
+.gauge-num small { font-size: 18px; color: var(--dim); margin-left: 3px; font-weight: 500; letter-spacing: 0; }
+.peak-pill { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 99px; background: var(--raised);
+  color: var(--dim); font-size: 12px; font-weight: 500; }
+.peak-pill b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.live .tiles.tilt { margin-top: 18px; }
+.tilt-tile { flex-direction: row; align-items: center; gap: 12px; padding: 12px; }
+.tilt-tile > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.live .tilt-tile span { font-size: 19px; }
+.tilt-dial { width: 52px; height: 52px; flex: none; }
+.dial-ring { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.dial-level { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 2 3; }
+.dial-bike { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .1s linear, stroke .3s; }
+.dial-bike.hot { stroke: var(--orange); }
+.speed-row { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 8px; }
+.live .speed-row span { font-size: 17px; }

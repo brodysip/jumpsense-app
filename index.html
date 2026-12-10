@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>JumpSense</title>
-<link rel="stylesheet" href="style.css?v=20261209132916">
+<link rel="stylesheet" href="style.css?v=20261209180644">
 <script>
   // Show any error on screen: phone browsers have no console to look at.
   window.addEventListener('error', function (e) {
@@ -42,38 +42,43 @@
         <span id="stateBadge" class="badge ground">On ground</span>
         <span class="live-air"><span id="timerLabel">Airtime</span> <b id="liveAir">0.00 s</b></span>
       </div>
-      <div class="live-grid">
-        <div class="gauge-wrap">
-          <svg viewBox="0 0 200 120" class="gauge" aria-label="g-force gauge">
-            <path d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-track"/>
-            <path id="gaugeFill" d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-fill" pathLength="100" stroke-dasharray="0 100" style="opacity:0"/>
-            <line id="gaugePeak" x1="100" y1="22" x2="100" y2="38" class="gauge-peak"/>
-          </svg>
+      <div class="gmeter">
+        <svg viewBox="0 0 240 134" class="gauge" aria-label="g-force gauge">
+          <g id="gaugeTicks"></g>
+          <path d="M 20 124 A 100 100 0 0 1 220 124" class="gauge-track"/>
+          <path id="gaugeFill" d="M 20 124 A 100 100 0 0 1 220 124" class="gauge-fill" pathLength="100" stroke-dasharray="0 100" style="opacity:0"/>
+          <path id="gaugePeak" d="M 0 0" class="gauge-peak"/>
+        </svg>
+        <div class="gauge-center">
           <div class="gauge-num"><span id="liveG">--</span><small>g</small></div>
-          <div class="sub">peak <span id="livePeak">--</span> g</div>
+          <div class="peak-pill">Peak <b id="livePeak">--</b> g</div>
         </div>
-        <div class="horizon-wrap">
-          <svg viewBox="-60 -60 120 120" class="horizon" aria-label="tilt">
-            <defs><clipPath id="hclip"><circle r="55"/></clipPath></defs>
-            <g clip-path="url(#hclip)">
-              <g id="hz">
-                <rect x="-200" y="-200" width="400" height="200" class="sky"/>
-                <rect x="-200" y="0" width="400" height="200" class="ground"/>
-                <line x1="-200" x2="200" y1="0" y2="0" class="hline"/>
-                <line x1="-12" x2="12" y1="-12" y2="-12" class="tick"/><line x1="-12" x2="12" y1="12" y2="12" class="tick"/>
-                <line x1="-18" x2="18" y1="-24" y2="-24" class="tick"/><line x1="-18" x2="18" y1="24" y2="24" class="tick"/>
-              </g>
+      </div>
+      <div class="tiles two tilt">
+        <div class="tile tilt-tile">
+          <svg viewBox="-32 -32 64 64" class="tilt-dial" aria-hidden="true">
+            <circle r="30" class="dial-ring"/>
+            <line x1="-30" x2="30" y1="0" y2="0" class="dial-level"/>
+            <g id="pitchBike" class="dial-bike">
+              <circle cx="-14" cy="6" r="7.5"/><circle cx="14" cy="6" r="7.5"/>
+              <path d="M-14 6 L-5 -5 H9 L14 6 M9 -5 L7 -13 H12 M-12 -6 H-2"/>
             </g>
-            <circle r="55" class="hring"/>
-            <path d="M-34 0 H-12 L0 7 L12 0 H34" class="bikeline"/>
           </svg>
+          <div><label>Nose</label><span id="livePitch">--</span></div>
+        </div>
+        <div class="tile tilt-tile">
+          <svg viewBox="-32 -32 64 64" class="tilt-dial" aria-hidden="true">
+            <circle r="30" class="dial-ring"/>
+            <line x1="0" x2="0" y1="-30" y2="30" class="dial-level"/>
+            <g id="rollBike" class="dial-bike">
+              <rect x="-4.5" y="2" width="9" height="20" rx="4.5"/>
+              <path d="M-7 2 L-5 -9 H5 L7 2 Z M-17 -12 H17"/>
+            </g>
+          </svg>
+          <div><label>Lean</label><span id="liveRoll">--</span></div>
         </div>
       </div>
-      <div class="tiles three">
-        <div class="tile"><label>Nose</label><span id="livePitch">--</span></div>
-        <div class="tile"><label>Lean</label><span id="liveRoll">--</span></div>
-        <div class="tile"><label>Speed</label><span id="liveSpeed">off</span></div>
-      </div>
+      <div class="tile speed-row"><label>Speed</label><span id="liveSpeed">off</span></div>
     </div>
 
     <div class="card last hidden" id="lastCard">
@@ -220,6 +225,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261209132916"></script>
+<script src="app.js?v=20261209180644"></script>
 </body>
 </html>

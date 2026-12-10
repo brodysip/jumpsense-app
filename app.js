@@ -207,22 +207,50 @@ function log(line) {
 }
 
 // ------------------------------------------------------------------ rendering
+const G_MAX = 6;
+const gColor = (g) => g < 3 ? 'var(--accent)' : g < 4.5 ? 'var(--orange)' : 'var(--red)';
+
+// g-meter scale: tick marks every 0.5 g, numbers every 1 g, coloured zone band
+(function buildGaugeTicks() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const box = $('gaugeTicks');
+  const add = (tag, attrs, text) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text != null) el.textContent = text;
+    box.appendChild(el);
+  };
+  const xy = (r, a) => [120 + r * Math.cos(a), 124 - r * Math.sin(a)];
+  const band = (g0, g1, cls) => {
+    const [x0, y0] = xy(113, Math.PI * (1 - g0 / G_MAX)), [x1, y1] = xy(113, Math.PI * (1 - g1 / G_MAX));
+    add('path', { d: `M ${x0.toFixed(1)} ${y0.toFixed(1)} A 113 113 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`, class: 'zone ' + cls });
+  };
+  band(0, 2.95, 'z-ok'); band(3.05, 4.45, 'z-mid'); band(4.55, G_MAX, 'z-hi');
+  for (let i = 0; i <= G_MAX * 2; i++) {
+    const a = Math.PI * (1 - i / (G_MAX * 2)), major = i % 2 === 0;
+    const [x0, y0] = xy(major ? 80 : 84, a), [x1, y1] = xy(89, a);
+    add('line', { x1: x0.toFixed(1), y1: y0.toFixed(1), x2: x1.toFixed(1), y2: y1.toFixed(1), class: major ? 'tk major' : 'tk' });
+    if (major && i > 0 && i < G_MAX * 2) {
+      const [tx, ty] = xy(69, a);
+      add('text', { x: tx.toFixed(1), y: (ty + 3.5).toFixed(1), class: 'tk-num' }, String(i / 2));
+    }
+  }
+})();
+
 function renderLive(o) {
   const g = o.g;
   if (o.peak > app.peakHold) app.peakHold = o.peak; else app.peakHold += (g - app.peakHold) * 0.05;
-  const MAX = 5;
-  const frac = Math.max(0, Math.min(1, g / MAX));
+  const frac = Math.max(0, Math.min(1, g / G_MAX));
   const fill = $('gaugeFill');
   fill.setAttribute('stroke-dasharray', `${(frac * 100).toFixed(1)} 100`);
   fill.style.opacity = frac > 0.01 ? 1 : 0;
-  fill.style.stroke = g < 3 ? 'var(--accent)' : g < 4 ? 'var(--orange)' : 'var(--red)';
-  const pf = Math.max(0, Math.min(1, app.peakHold / MAX));
-  const ang = Math.PI * (1 - pf);                         // 180deg (left) .. 0deg (right)
-  const cx = 100 + 80 * Math.cos(ang), cy = 110 - 80 * Math.sin(ang);
-  const ix = 100 + 66 * Math.cos(ang), iy = 110 - 66 * Math.sin(ang);
-  const pk = $('gaugePeak');
-  pk.setAttribute('x1', ix.toFixed(1)); pk.setAttribute('y1', iy.toFixed(1));
-  pk.setAttribute('x2', cx.toFixed(1)); pk.setAttribute('y2', cy.toFixed(1));
+  fill.style.stroke = gColor(g);
+  // peak marker: small triangle just outside the arc
+  const pf = Math.max(0, Math.min(1, app.peakHold / G_MAX));
+  const a = Math.PI * (1 - pf);
+  const pt = (r, da) => `${(120 + r * Math.cos(a + da)).toFixed(1)} ${(124 - r * Math.sin(a + da)).toFixed(1)}`;
+  $('gaugePeak').setAttribute('d', `M ${pt(110, 0)} L ${pt(119, 0.045)} L ${pt(119, -0.045)} Z`);
+  $('gaugePeak').style.fill = gColor(app.peakHold);
   $('liveG').textContent = g.toFixed(2);
   $('livePeak').textContent = app.peakHold.toFixed(1);
 
@@ -238,7 +266,11 @@ function renderLive(o) {
   $('liveAir').textContent = wheelie ? `${((app.wh.last - app.wh.t0) / 1000).toFixed(1)} s` : `${(airborne ? o.air : 0).toFixed(2)} s`;
 
   if (o.pitch != null) {
-    $('hz').setAttribute('transform', `rotate(${(-o.roll).toFixed(1)}) translate(0 ${(o.pitch * 1.2).toFixed(1)})`);
+    const p = Math.max(-60, Math.min(60, o.pitch)), r = Math.max(-60, Math.min(60, o.roll));
+    $('pitchBike').setAttribute('transform', `rotate(${(-p).toFixed(1)})`);
+    $('rollBike').setAttribute('transform', `rotate(${r.toFixed(1)})`);
+    $('pitchBike').classList.toggle('hot', Math.abs(o.pitch) >= 10);
+    $('rollBike').classList.toggle('hot', Math.abs(o.roll) >= 30);
     $('livePitch').textContent = fmtAngle(o.pitch, 'pitch');
     $('liveRoll').textContent = fmtAngle(o.roll, 'lean');
   } else {
