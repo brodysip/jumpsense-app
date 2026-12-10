@@ -218,3 +218,9 @@ body.offline .card.live { opacity: .4; }
 .dial-bike.hot { stroke: var(--orange); }
 .speed-row { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 8px; }
 .live .speed-row span { font-size: 17px; }
+
+/* lip speed (v0.5) */
+.lip { margin: -8px 0 16px; font-size: 15px; color: var(--dim); }
+.lip b { color: var(--accent); font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.lip.off { font-size: 13px; color: var(--faint); }
+.c-accent { color: var(--accent); }

@@ -165,13 +165,21 @@ function nearestSample(t, maxGapMs, beforeOnly) {
   return best && bestD <= maxGapMs ? best : null;
 }
 
+// GPS speed at a moment: blend the fixes just before and after it (GPS updates ~1x per second)
 function gpsSpeedAt(phoneMs) {
-  let best = null, bestD = Infinity;
+  let before = null, after = null;
   for (const f of app.gps.fixes) {
-    const d = Math.abs(f.t - phoneMs);
-    if (d < bestD && f.speed != null) { bestD = d; best = f; }
+    if (f.speed == null) continue;
+    if (f.t <= phoneMs) { if (!before || f.t > before.t) before = f; }
+    else if (!after || f.t < after.t) after = f;
   }
-  return best && bestD <= 3000 ? best.speed : null;
+  if (before && after && after.t - before.t <= 3000) {
+    const k = (phoneMs - before.t) / (after.t - before.t);
+    return before.speed + (after.speed - before.speed) * k;
+  }
+  const near = [before, after].filter((f) => f && Math.abs(f.t - phoneMs) <= 3000)
+    .sort((a, b) => Math.abs(a.t - phoneMs) - Math.abs(b.t - phoneMs))[0];
+  return near ? near.speed : null;
 }
 
 function onJump(j) {
@@ -180,8 +188,8 @@ function onJump(j) {
   const landMs = j.takeoffMs + j.airtime * 1000;
   const sT = nearestSample(j.takeoffMs, 250, false);
   const sL = nearestSample(landMs - 30, 250, true);       // just before touchdown
-  const phoneT = app.offset != null ? j.takeoffMs + app.offset : Date.now();
-  const speed = gpsSpeedAt(phoneT);
+  const phoneT = app.offset != null ? j.takeoffMs + app.offset : Date.now() - j.airtime * 1000;
+  const speed = gpsSpeedAt(phoneT);                        // speed as you left the lip
   const rec = {
     ...j, key, time: phoneT, demo: app.mode === 'demo',
     pitchTakeoff: sT ? sT.pitch : null, pitchLanding: sL ? sL.pitch : null,
@@ -255,6 +263,11 @@ function renderLive(o) {
   $('livePeak').textContent = app.peakHold.toFixed(1);
 
   const airborne = o.state === 2;
+  if (airborne !== app.inAir) {                            // just left the lip / just landed
+    app.inAir = airborne;
+    app.lipSpeed = airborne ? gpsSpeedAt(Date.now() - (o.air || 0) * 1000) : null;
+    renderGpsSpeed();
+  }
   const wheelie = !airborne && wheelieActive();
   const badge = $('stateBadge');
   badge.textContent = airborne ? 'In the air' : wheelie ? 'Wheelie' : 'On ground';
@@ -280,6 +293,10 @@ function renderLive(o) {
 }
 
 function renderGpsSpeed() {
+  const lip = app.inAir && app.lipSpeed != null;
+  $('speedLabel').textContent = lip ? 'Lip speed' : 'Speed';
+  $('liveSpeed').classList.toggle('c-accent', lip);
+  if (lip) { $('liveSpeed').textContent = fmtSpeed(app.lipSpeed); return; }
   const f = app.gps.fixes[app.gps.fixes.length - 1];
   $('liveSpeed').textContent = app.gps.watch == null && app.mode !== 'demo' ? 'off' : f ? fmtSpeed(f.speed) : 'waiting…';
 }
@@ -293,6 +310,10 @@ function renderJumps(isNew) {
     $('lastAir').textContent = last.airtime.toFixed(2);
     $('lastHeight').textContent = fmtLen(last.height);
     $('lastDist').textContent = last.distance != null ? fmtLen(last.distance, 0) : 'GPS off';
+    $('lastLip').innerHTML = last.speed != null
+      ? `Left the lip at <b>${fmtSpeed(last.speed)}</b>`
+      : 'Turn on GPS in Settings to see lip speed';
+    $('lastLip').classList.toggle('off', last.speed == null);
     const land = $('lastLand');
     land.textContent = fmtLand(last);
     land.className = landingClass(last.landingG, last.clipped);
@@ -312,13 +333,13 @@ function renderJumps(isNew) {
 
   const rows = js.slice(0, 100).map((j) => {
     const t = new Date(j.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const meta = [fmtLen(j.height) + ' high', j.distance != null ? fmtLen(j.distance, 0) + ' long' : null, t].filter(Boolean).join(' · ');
+    const meta = [fmtLen(j.height) + ' high', j.speed != null ? fmtSpeed(j.speed) + ' at lip' : null, t].filter(Boolean).join(' · ');
     return `<div class="jump${j === best && js.length > 1 ? ' best' : ''}">` +
       `<div class="jump-n">${j === best && js.length > 1 ? '★' : j.n}</div>` +
       `<div><div class="jump-air">${j.airtime.toFixed(2)}<small>s</small></div><div class="jump-meta">${meta}</div></div>` +
       `<div class="jump-land ${landingClass(j.landingG, j.clipped)}">${fmtLand(j)}<small>landing</small></div>` +
       `<div class="jump-detail tiles">${tile('Nose at takeoff', fmtAngle(j.pitchTakeoff, 'pitch'))}${tile('Nose at landing', fmtAngle(j.pitchLanding, 'pitch'))}` +
-      `${tile('Speed', j.speed != null ? fmtSpeed(j.speed) : '--')}${tile('Takeoff push', j.takeoffG.toFixed(1) + ' g')}</div></div>`;
+      `${tile('Distance', j.distance != null ? fmtLen(j.distance, 0) : '--')}${tile('Takeoff push', j.takeoffG.toFixed(1) + ' g')}</div></div>`;
   });
   $('jumpRows').innerHTML = rows.length ? rows.join('')
     : '<div class="empty">No jumps yet.<br>Connect the device and go ride. Every jump shows up here.</div>';

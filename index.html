@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>JumpSense</title>
-<link rel="stylesheet" href="style.css?v=20261209180644">
+<link rel="stylesheet" href="style.css?v=20261209182431">
 <script>
   // Show any error on screen: phone browsers have no console to look at.
   window.addEventListener('error', function (e) {
@@ -78,12 +78,13 @@
           <div><label>Lean</label><span id="liveRoll">--</span></div>
         </div>
       </div>
-      <div class="tile speed-row"><label>Speed</label><span id="liveSpeed">off</span></div>
+      <div class="tile speed-row"><label id="speedLabel">Speed</label><span id="liveSpeed">off</span></div>
     </div>
 
     <div class="card last hidden" id="lastCard">
       <div class="card-head"><h2>Last jump</h2><span id="lastBadge" class="badge dim"></span></div>
       <div class="hero-num"><span id="lastAir">--</span><small>s in the air</small></div>
+      <div class="lip" id="lastLip"></div>
       <div class="tiles three">
         <div class="tile"><label>Height</label><span id="lastHeight">--</span></div>
         <div class="tile"><label>Distance</label><span id="lastDist">--</span></div>
@@ -225,6 +226,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261209180644"></script>
+<script src="app.js?v=20261209182431"></script>
 </body>
 </html>
